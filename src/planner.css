@@ -145,3 +145,9 @@ details a { color: #325731; }
   .inside .walk-pad { bottom: 89px; }
   .inside .view-meta { inset: 70px 10px auto auto; }
 }
+
+@media (max-width: 380px) {
+  .toolbar { left: 5px; right: 5px; }
+  .tabs { gap: 0; padding: 2px; }
+  .tabs button, #controls-toggle { padding-inline: 5px; font-size: 13px; }
+}
