@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { room, landmarks, kinds, fixtures, furnitureMesh, buildRoom } from './room.js';
+import { makeLink, readLink, prefix } from './links.js';
+import { inventory, planSheet } from './plan-sheet.js';
 
 const $ = (id) => document.getElementById(id);
 const storageKey = 'room-layout-studio-v1';
@@ -163,6 +165,7 @@ async function start() {
   toggle.onclick = () => showControls(panel.hidden);
   viewport.addEventListener('pointerdown', () => showControls(false));
   document.addEventListener('keydown', (event) => {
+    if ($('sharing').open) return;
     if (event.key === 'Escape' && !panel.hidden) {
       showControls(false);
       toggle.focus();
@@ -1169,6 +1172,7 @@ async function start() {
   });
   document.addEventListener('keyup', (event) => endWalk(event.key.toLowerCase()));
   document.addEventListener('keydown', (event) => {
+    if ($('sharing').open) return;
     const key = event.key.toLowerCase();
     if (key === 'escape' && (freeLook || document.pointerLockElement === canvas)) {
       stopMouseLook();
@@ -1282,6 +1286,107 @@ async function start() {
         position(item, id === 'pos-x' ? value - halfW : item.x, id === 'pos-z' ? value - halfD : item.z),
       );
     };
+  const sharing = $('sharing');
+  const linkField = $('layout-link');
+  let pendingLayout;
+  let request = 0;
+  function showDialog(mode, layout) {
+    $('share-title').textContent = {
+      share: 'Share this layout',
+      open: 'Open shared layout?',
+      error: 'Couldn’t open this link',
+    }[mode];
+    $('share-message').textContent = {
+      share: 'Anyone with the link can open a copy. Later edits stay separate.',
+      open: 'This replaces the current layout in this browser. You can undo it.',
+      error: 'The link may be incomplete or unsupported. Your layout is unchanged.',
+    }[mode];
+    $('share-preview').innerHTML = layout ? planSheet(layout.items, true) : '';
+    $('share-count').textContent = layout ? inventory(layout.items) : '';
+    $('share-preview').hidden = !layout;
+    $('share-url').hidden = mode !== 'share';
+    $('copy-link').hidden = mode !== 'share';
+    $('accept-layout').hidden = mode !== 'open';
+    $('close-dialog').textContent = mode === 'open' ? 'Keep mine' : 'Close';
+    $('share-status').textContent = '';
+    if (!sharing.open) sharing.showModal();
+  }
+  $('share').onclick = async () => {
+    const currentRequest = ++request;
+    const draft = snapshot();
+    showDialog('share', draft);
+    linkField.value = '';
+    $('copy-link').disabled = true;
+    try {
+      const url = await makeLink(enc(draft.items, draft.tableTotals), location.href);
+      if (currentRequest !== request) return;
+      linkField.value = url;
+      $('copy-link').disabled = false;
+    } catch {
+      if (currentRequest === request)
+        $('share-status').textContent = 'Links are unavailable here. Use Save layout to share the JSON file.';
+    }
+  };
+  linkField.onclick = () => linkField.select();
+  $('copy-link').onclick = async () => {
+    const currentRequest = request;
+    try {
+      await navigator.clipboard.writeText(linkField.value);
+      if (currentRequest === request) $('share-status').textContent = 'Link copied';
+    } catch {
+      if (currentRequest !== request) return;
+      linkField.focus();
+      linkField.select();
+      $('share-status').textContent = 'Use Copy on the selected link.';
+    }
+  };
+  $('close-dialog').onclick = () => sharing.close();
+  $('accept-layout').onclick = () => {
+    if (!pendingLayout) return;
+    applyLayout(pendingLayout);
+    sharing.close();
+    setView(false);
+    toggle.focus();
+  };
+  function applyLayout(layout) {
+    edit(() => {
+      items = layout.items;
+      tableTotals = totalsForLayout(layout.tableTotals);
+      selected = null;
+    });
+    $('save-status').textContent = 'Layout opened';
+  }
+  async function checkLink() {
+    const currentRequest = ++request;
+    const hash = location.hash;
+    pendingLayout = null;
+    if (!hash.startsWith(prefix)) {
+      if (sharing.open) sharing.close();
+      return;
+    }
+    stopMouseLook();
+    held.clear();
+    if (gesture) finishGesture(true);
+    try {
+      const layout = decode(await readLink(hash));
+      if (currentRequest !== request || location.hash !== hash) return;
+      pendingLayout = layout;
+      showDialog('open', layout);
+    } catch {
+      if (currentRequest === request && location.hash === hash) showDialog('error');
+    }
+  }
+  sharing.onclose = () => {
+    if (sharing.open) return;
+    request++;
+    pendingLayout = null;
+    if (location.hash.startsWith(prefix)) {
+      // A reload after accepting or declining must not prompt again.
+      window.history.replaceState(null, '', location.href.split('#')[0]);
+    }
+  };
+  window.addEventListener('hashchange', checkLink);
+  $('plan-sheet').onclick = () => download(planSheet(items), 'studio-12.svg', 'image/svg+xml');
   $('save').onclick = () => {
     download(enc(items, tableTotals), 'room-layout.json', 'application/json');
     $('save-status').textContent = 'Layout file downloaded';
@@ -1293,12 +1398,7 @@ async function start() {
     try {
       if (file.size > 100000) throw new Error('Layout too large');
       const layout = decode(await file.text());
-      edit(() => {
-        items = layout.items;
-        tableTotals = totalsForLayout(layout.tableTotals);
-        selected = null;
-      });
-      $('save-status').textContent = 'Layout opened';
+      applyLayout(layout);
     } catch {
       $('save-status').textContent = 'Could not open this file. Choose a layout JSON saved by the planner.';
     } finally {
@@ -1328,7 +1428,7 @@ async function start() {
   };
   new ResizeObserver(render).observe(viewport);
   setView(false);
-  persist();
-
+  if (!location.hash.startsWith(prefix)) persist();
   refresh();
+  await checkLink();
 }

@@ -45,7 +45,10 @@
     </nav>
     <aside id="controls-panel" class="sidebar" aria-label="Room controls" hidden>
       <section>
-        <h2>Layout</h2>
+        <div class="layout-heading">
+          <h2>Layout</h2>
+          <button id="share" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l4-4a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-4 4a5 5 0 0 0 7 7L12 19"/></svg> Share layout</button>
+        </div>
         <div class="preset-row">
           <label class="visually-hidden" for="preset">Starting layout</label>
           <select id="preset">
@@ -94,6 +97,7 @@
       <button id="save" class="primary">Save layout</button>
       <input id="file" type="file" accept=".json,application/json" hidden>
     </div>
+        <button id="plan-sheet">Download floor plan (.svg)</button>
         <button id="export-model">Export 3D model (.glb)</button>
         <details>
           <summary>Controls &amp; measurements</summary>
@@ -124,6 +128,19 @@
         <span id="save-status" role="status"></span>
       </div>
     </aside>
+    <dialog id="sharing" aria-labelledby="share-title" aria-describedby="share-message">
+      <h2 id="share-title"></h2>
+      <p id="share-count"></p>
+      <div id="share-preview"></div>
+      <p id="share-message"></p>
+      <label id="share-url">Layout link<input id="layout-link" readonly type="url" spellcheck="false"></label>
+      <p id="share-status" role="status"></p>
+      <div class="dialog-actions">
+        <button id="close-dialog" autofocus>Close</button>
+        <button class="primary" id="accept-layout">Open layout</button>
+        <button class="primary" id="copy-link">Copy link</button>
+      </div>
+    </dialog>
   </main>
   <script>/* PLANNER_JS */</script>
 </body>

@@ -2,6 +2,20 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
+import { makeLink, readLink } from '../src/links.js';
+
+const sample = JSON.stringify({ version: 1, items: Array.from({ length: 200 }, (_, id) => ({
+  type: 'small', id: id + 1, x: id / 1000, z: id / 4000, rotation: id % 360,
+})) });
+const target = new URL(await makeLink(sample, 'https://test.example/planner/?secret=never#old'));
+assert.equal(target.search, '');
+assert.equal(target.pathname, '/planner/');
+assert.equal(await readLink(target.hash), sample);
+await assert.rejects(readLink(target.hash.slice(0, -6)));
+await assert.rejects(readLink('#layout=' + 'A'.repeat(17000)));
+await assert.rejects(readLink(new URL(await makeLink('x'.repeat(100001), target.href)).hash));
+console.log('200-piece link, query stripping, truncation and expansion limits passed');
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_TEST_BINARY,
   headless: true,
@@ -77,6 +91,64 @@ try {
   await page.waitForFunction(() => document.querySelector('#save-status').textContent === 'Layout opened');
   assert.deepEqual((await save()).items, first.items);
   console.log('Persistence, preset layouts, validation and reimport passed');
+  const drawing = (await download('#plan-sheet')).toString();
+  assert.match(drawing, /36 seats · 7 tables/);
+  assert(await page.evaluate((svg) => {
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    return !doc.querySelector('parsererror') && doc.querySelectorAll('g[transform*="rotate"]').length === 50;
+  }, drawing));
+  await page.click('#share');
+  await page.waitForSelector('#copy-link:enabled');
+  const url = new URL(await page.inputValue('#layout-link'));
+  assert.equal(url.origin + url.pathname, 'https://maxihuang123-svg.github.io/room-layout/');
+  assert.match(url.hash, /^#layout=[\w-]+$/);
+  assert(url.href.length < 1500);
+  await shot('share');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async () => { throw new Error('Permission denied'); },
+    } });
+  });
+  await page.click('#copy-link');
+  await page.waitForFunction(() => document.querySelector('#share-status').textContent.includes('selected'));
+  assert.equal(await page.evaluate(() => document.activeElement.selectionEnd), url.href.length);
+  await page.keyboard.press('Escape');
+  await page.selectOption('#preset', 'empty');
+  await page.click('#apply');
+  const empty = await save();
+  const localFile = page.url().split('#')[0];
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('room-layout-studio-v1')));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(localFile + url.hash);
+  await page.waitForSelector('#accept-layout:visible');
+  await shot('accept');
+  assert(await page.evaluate(() => {
+    const box = document.querySelector('#sharing');
+    return box.scrollWidth <= box.clientWidth && box.getBoundingClientRect().right <= innerWidth;
+  }));
+  assert.deepEqual(await stored(), empty);
+  await page.click('#close-dialog');
+  await page.waitForFunction(() => !location.hash);
+  assert.deepEqual(await stored(), empty);
+  await page.goto(localFile + '#layout=broken');
+  await page.waitForSelector('#sharing[open] #share-preview[hidden]', { state: 'attached' });
+  assert(await page.locator('#accept-layout').isHidden());
+  await page.click('#close-dialog');
+  await page.waitForFunction(() => !location.hash);
+  assert.deepEqual(await stored(), empty);
+  await page.goto('about:blank');
+  await page.goto(localFile + url.hash);
+  await page.waitForSelector('#accept-layout:visible');
+  assert.deepEqual(await stored(), empty);
+  await page.click('#accept-layout');
+  await page.waitForFunction(() => !location.hash);
+  assert.deepEqual(await save(), first);
+  await page.click('#undo');
+  assert.deepEqual(await save(), empty);
+  await page.click('#redo');
+  assert.deepEqual(await save(), first);
+  await page.setViewportSize({ width: 1360, height: 840 });
+  console.log('Printable SVG, shared plan, copy fallback, cancel, malformed link, cold start and undo passed');
   const model = await download('#export-model');
   assert.equal(model.subarray(0, 4).toString(), 'glTF');
   assert.equal(model.readUInt32LE(8), model.length);

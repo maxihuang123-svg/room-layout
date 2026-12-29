@@ -6,6 +6,14 @@ Plan a workshop in a 12 × 12 metre studio. Move a table from above, walk betwee
 
 [![Workshop layout with six group tables in a 3D cutaway](docs/studio.png)](https://maxihuang123-svg.github.io/room-layout/)
 
+## Share a plan
+
+Open **Controls → Share layout** and copy the link. Your co-organizer can preview the floor plan and seat count, keep their current setup or open a separate editable copy. Undo brings back the previous layout. Each link captures one moment. Copy a fresh link after making changes.
+
+The planner compresses the layout into the part of the URL after the `#`. Anyone with the link can read the layout. There is no upload or shared account. The offline file creates links to the public planner. Use **Save layout** and **Open layout** to exchange files entirely offline or when a messaging app truncates a long link.
+
+For the setup crew, **Download floor plan (.svg)** exports a printable drawing with a one-metre grid, the screen and entrance, fixed equipment and furniture counts. Open it in your browser and choose Print.
+
 ## Try a layout
 
 1. Open **Controls**, choose **Presentation rows** and press **Apply**. The room starts with 48 seats facing the screen.
@@ -43,7 +51,7 @@ npx playwright install chromium
 npm test
 ```
 
-The build produces a self-contained `dist/index.html`. Tests exercise layout changes, JSON round trips, malformed input, GLB output, walk controls, mobile widths and offline operation.
+The build produces a self-contained `dist/index.html`. Tests exercise link previews, printable plans, layout changes, JSON round trips, malformed input, GLB output, walk controls, mobile widths and offline operation.
 
 [room.js](src/room.js) generates the room, furniture geometry and textures in code. [planner.js](src/planner.js) contains the four starting layouts, collision checks, undo history and camera modes. To create another arrangement, add a preset in `preset()` and an option to [the layout selector](src/index.html). Positions use metres from the room centre.
 
