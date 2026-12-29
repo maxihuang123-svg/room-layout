@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Layout · Studio 12</title>
+  <meta name="description" content="Arrange furniture, explore a workshop room in 3D and take a layout home as JSON or a 3D model. Works offline.">
+  <style>/* PLANNER_CSS */</style>
+</head>
+<body>
+  <main aria-label="Room Layout · Workshop studio">
+    <h1 class="visually-hidden">Room Layout · Workshop studio</h1>
+      <div class="viewport" id="viewport">
+
+        <div id="model-labels" aria-hidden="true"></div>
+        <span id="aim-dot" aria-hidden="true" hidden></span>
+        <div id="hotbar" role="group" aria-label="Placement hotbar" hidden>
+          <span id="pickup-notice" role="status"></span>
+          <button data-slot="0" aria-label="1 Empty hand, remove furniture" title="Empty hand · Remove furniture" aria-pressed="true"><kbd>1</kbd><span>Empty</span></button>
+          <button data-slot="1" aria-label="2 Stool" aria-pressed="false"><kbd>2</kbd><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20fill%3D%22%23708985%22%20stroke%3D%22%2330403d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2212%22%20rx%3D%2210%22%20ry%3D%225%22%2F%3E%3Cpath%20d%3D%22M16%2016l-3%2017m15-17%203%2017M22%2018v12M14%2026l8%203%208-3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span>Stool</span></button>
+          <button data-slot="2" aria-label="3 Side table" aria-pressed="false"><kbd>3</kbd><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20fill%3D%22%23d7a977%22%20stroke%3D%22%2330403d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2013%2029%207%2039%2013%2014%2021ZM5%2014v13m9-6v10m24-17v9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span>Side table</span></button>
+          <button data-slot="3" aria-label="4 Small chair" aria-pressed="false"><kbd>4</kbd><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20fill%3D%22%23708985%22%20stroke%3D%22%2330403d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%2018V6q10-4%2018%200v12L22%2023ZM13%2018l-3%204v11m21-15%203%204v11M10%2022l12%205%2012-5m-12%205v9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span>Small chair</span></button>
+          <button data-slot="4" aria-label="5 Long worktable" aria-pressed="false"><kbd>5</kbd><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20fill%3D%22%23d7a977%22%20stroke%3D%22%2330403d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2014%2031%205%2042%2013%2013%2023ZM3%2015v11m10-3v11m28-20v9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span>Long table</span><b data-stock="long"></b></button>
+          <button data-slot="5" aria-label="6 Worktable" aria-pressed="false"><kbd>6</kbd><img alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20fill%3D%22%23d7a977%22%20stroke%3D%22%2330403d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2010%2029%205%2039%2012%2015%2019ZM6%2011v17m9-9v15m23-21v16M15%2029%2038%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span>Worktable</span><b data-stock="table"></b></button>
+        </div>
+        <div class="walk-pad" role="group" aria-label="Walk around the room">
+          <button data-walk="w" aria-label="Walk forward">↑</button>
+          <button data-walk="a" aria-label="Step left">←</button>
+          <button data-walk="s" aria-label="Walk backward">↓</button>
+          <button data-walk="d" aria-label="Step right">→</button>
+        </div>
+        <p id="webgl-error" role="alert" hidden>The 3D view needs WebGL. Open this file in Chrome, Edge or Firefox with hardware acceleration enabled.</p>
+        <div class="view-meta">
+          <span class="scale"><i></i><span>1 m</span></span>
+          <span id="gesture-tip">Drag furniture to move · Drag background to orbit</span>
+        </div>
+      </div>
+    <nav class="toolbar" aria-label="Room views and controls">
+        <div class="tabs" role="group" aria-label="View mode">
+          <button id="view-inside" aria-pressed="false" hidden>Walk</button>
+          <button id="view-3d" aria-pressed="true">3D view</button>
+          <button id="view-plan" aria-pressed="false">Floor plan</button>
+        </div>
+      <button id="controls-toggle" aria-controls="controls-panel" aria-expanded="false">Controls</button>
+    </nav>
+    <aside id="controls-panel" class="sidebar" aria-label="Room controls" hidden>
+      <section>
+        <h2>Layout</h2>
+        <div class="preset-row">
+          <label class="visually-hidden" for="preset">Starting layout</label>
+          <select id="preset">
+            <option value="empty">Empty room</option>
+            <option value="workshop">Workshop U</option>
+            <option value="pods" selected>Group tables</option>
+            <option value="rows">Presentation rows</option>
+          </select>
+          <button id="apply">Apply</button>
+        </div>
+        <p class="count" id="counts"></p>
+      </section>
+      <section>
+        <h2>Add furniture</h2>
+        <div class="furniture-actions">
+          <button data-add="long"><span class="swatch wood"></span>Long worktable</button>
+          <button data-add="table"><span class="swatch wood"></span>Worktable</button>
+          <button data-add="chair"><span class="swatch black"></span>Stool</button>
+          <button data-add="small"><span class="swatch light"></span>Small chair</button>
+          <button data-add="side"><span class="swatch wood light"></span>Side table</button>
+        </div>
+      </section>
+      <section>
+        <h2>Selected item</h2>
+        <label class="visually-hidden" for="item-list">Selected furniture</label>
+        <select id="item-list"><option value="">Select furniture</option></select>
+        <fieldset id="item-controls" disabled>
+          <legend class="visually-hidden">Furniture position and actions</legend>
+          <div class="coordinates">
+            <label>From left wall (m)<input id="pos-x" type="number" min="0" step=".01" inputmode="decimal"></label>
+            <label>From screen wall (m)<input id="pos-z" type="number" min="0" step=".01" inputmode="decimal"></label>
+          </div>
+          <p id="size" class="muted"></p>
+          <div class="edit-actions">
+            <button id="rotate">Rotate 45°</button>
+            <button id="duplicate">Duplicate</button>
+            <button id="remove" class="danger">Delete</button>
+          </div>
+        </fieldset>
+        <label class="check"><input id="snap" type="checkbox" checked> Snap to 10 cm</label>
+        <p id="overlap" class="warning" role="status" hidden></p>
+      </section>
+      <section class="export-row">
+        <div class="file-actions">
+      <button id="open">Open layout</button>
+      <button id="save" class="primary">Save layout</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+        <button id="export-model">Export 3D model (.glb)</button>
+        <details>
+          <summary>Controls &amp; measurements</summary>
+          <p>Choose Walk, then slot 1 to remove furniture. Aim at a piece and click when it turns orange, or tap it on a touchscreen. Undo restores it.</p>
+          <p>Scroll or press 2–6 to equip furniture. Aim the outline, press R to turn it, then click to place. On a touchscreen, tap a slot and tap the room. Red outlines mark blocked positions.</p>
+          <p>Slots 5 and 6 show how many worktables you can place. Pick one up with the empty hand to return it to its slot.</p>
+          <p id="room-dimensions"></p>
+          <p>In Walk view, click once, then move the mouse to look around. Use WASD or the arrow keys to walk and Esc to release the cursor. On touchscreens, swipe to look. In Floor plan, drag furniture to move it.</p>
+          <p>Click or tap a piece to select it. With focus on the model, use the arrow keys to move it and R to rotate. Shift + drag pans the 3D view. Dragging empty space pans the floor plan.</p>
+          <p>Studio 12 is an imaginary workshop. The layout is a sketch. Check clearances and capacity in the actual space.</p>
+          <p><a href="https://github.com/maxihuang123-svg/room-layout" target="_blank" rel="noopener noreferrer">Room Layout on GitHub ↗</a></p>
+        </details>
+      </section>
+      <section><h2>Camera</h2>
+        <div class="tools" role="group" aria-label="Camera">
+          <button id="orbit" title="Orbit 45 degrees">Orbit</button>
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+          <button id="frame">Fit room</button>
+        </div>
+        <button id="fullscreen" hidden>Enter fullscreen</button>
+      </section>
+      <div class="workspace-footer">
+        <div class="history">
+          <button id="undo" disabled>↶ Undo</button>
+          <button id="redo" disabled>↷ Redo</button>
+        </div>
+        <span id="save-status" role="status"></span>
+      </div>
+    </aside>
+  </main>
+  <script>/* PLANNER_JS */</script>
+</body>
+</html>

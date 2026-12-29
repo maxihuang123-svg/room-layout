@@ -1,0 +1,50 @@
+# Room Layout
+
+Plan a workshop in a 12 × 12 metre studio. Move a table from above, walk between the chairs at eye level, then take the layout into Blender or share it with another organizer.
+
+**[Open the planner](https://maxihuang123-svg.github.io/room-layout/)** · [Download the single-file app](https://github.com/maxihuang123-svg/room-layout/releases/latest/download/room-layout.html)
+
+[![Workshop layout with six group tables in a 3D cutaway](docs/studio.png)](https://maxihuang123-svg.github.io/room-layout/)
+
+## Try a layout
+
+1. Open **Controls**, choose **Presentation rows** and press **Apply**. The room starts with 48 seats facing the screen.
+2. Switch to **Floor plan** and drag a stool. Press **R** to rotate it by 45 degrees. The editor flags collisions with other furniture and fixed objects.
+3. Choose **Walk** and click in the room. Move with **WASD** or the arrow keys, look around with the mouse, then press **Esc** to release the pointer. Touchscreens have an on-screen walking pad.
+4. Select **Controls → Save layout** to keep an editable copy. Choose **Export 3D model** to get a GLB file.
+
+| Floor plan | Walk |
+| --- | --- |
+| [![Overhead arrangement](docs/plan.png)](docs/plan.png) | [![View between the tables](docs/walk.png)](docs/walk.png) |
+
+### Controls
+
+| In the editor | In Walk view |
+| --- | --- |
+| Drag furniture to move it. Use arrow keys for fine adjustments. | Select slot 1 and click a piece to pick it up. |
+| Drag the background to orbit. Shift-drag to pan. | Use slots 2–6 or the scroll wheel to choose furniture. |
+| Press R to rotate. Delete removes a selection. | Aim at the floor and click to place. Press R to turn the outline. |
+| Use Undo and Redo to compare changes. | A red outline means the position is blocked. |
+
+## Keep or share your work
+
+The current layout is saved in browser storage when available. Use **Save layout** before clearing it. **Open layout** imports a JSON file from this planner. A GLB export contains the scene for other 3D tools and cannot be reopened as a layout. The app does not upload your files.
+
+Studio 12 is a fictional example with estimated furniture dimensions. The model does not check accessibility, venue capacity or emergency routes. Check the real space before setting up.
+
+## Build
+
+Open the downloaded HTML directly in a modern browser with WebGL enabled. No server, account or installation is required. To change the planner, use Node.js 22 or newer.
+
+```sh
+npm ci --prefer-offline
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The build produces a self-contained `dist/index.html`. Tests exercise layout changes, JSON round trips, malformed input, GLB output, walk controls, mobile widths and offline operation.
+
+[room.js](src/room.js) generates the room, furniture geometry and textures in code. [planner.js](src/planner.js) contains the four starting layouts, collision checks, undo history and camera modes. To create another arrangement, add a preset in `preset()` and an option to [the layout selector](src/index.html). Positions use metres from the room centre.
+
+[MIT license](LICENSE) · [Three.js license](THREE-LICENSE.txt)
